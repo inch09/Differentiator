@@ -1,0 +1,15 @@
+digraph{
+node000001d7aa7018b0[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701900[shape = circle, label = "tg", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701950[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa7019a0[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+node000001d7aa701a10[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+{rank = same; node000001d7aa7019a0; node000001d7aa701a10};
+node000001d7aa701ab0[shape = square, label = "z", style = "filled", fillcolor = "#fff0b6"];
+{rank = same; node000001d7aa701900; node000001d7aa701ab0};
+node000001d7aa7018b0->node000001d7aa701900;
+node000001d7aa701900->node000001d7aa701950;
+node000001d7aa701950->node000001d7aa7019a0;
+node000001d7aa701950->node000001d7aa701a10;
+node000001d7aa7018b0->node000001d7aa701ab0;
+}

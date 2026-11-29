@@ -58,7 +58,10 @@ tree_diff_node_t* parse_pre_order(const char* str_buf, variable_arr* arr_of_var)
     int num_of_child = 0;
     static int ind_in_str = 0;
 
+    printf("1\n");
     tree_diff_node_t* node = parse_node_data(convert_str + ind_in_str, arr_of_var);
+    printf("var num = %d\n", (node->val).var);
+    printf("2\n");
     assert(node);
 
     while (convert_str[ind_in_str] != '\0'){
@@ -112,17 +115,12 @@ tree_diff_node_t* parse_node_data(const char* str_buf, variable_arr* arr_of_var)
     double num =  is_node_type_number(node_data);
     if(!isnan(num)) return _NUM(num);
 
-    printf("<%s>\n", node_data);
     int var_type = is_node_type_variable(node_data, arr_of_var);
-    if(var_type >= 0) return _VAR(var_type);
-    else{
-        printf("New variable!\n");
-        return _VAR(abs(var_type));
-    }
+    return _VAR(var_type);
 
 
-    printf("Unknown type of node\n");
-    return NULL;
+    // printf("Unknown type of node\n");
+    // return NULL;
 }
 //----------------------------------------------------------------------------
 int is_node_type_operation(const char* str_node_data){
@@ -143,9 +141,8 @@ int is_node_type_variable(const char* str_node_data, variable_arr* arr_of_var){
     assert(str_node_data);
     assert(arr_of_var);
 
-    size_t count_of_var = sizeof(arr_variables) / sizeof(arr_variables[0]);
     int code_of_var = -1;
-    for(size_t i = 0; i < count_of_var; i++){
+    for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
         if(strcmp((arr_of_var->arr)[i].name, str_node_data) == 0){
             code_of_var = i;
         }
@@ -157,11 +154,14 @@ int is_node_type_variable(const char* str_node_data, variable_arr* arr_of_var){
     assert(new_variable.name);
     strcpy(new_variable.name, str_node_data);
 
-    realloc(arr_of_var->arr, (arr_of_var->num_of_vars + 1) * sizeof(variable));
+    variable* ptr = (variable*) realloc(arr_of_var->arr, (arr_of_var->num_of_vars + 1) * sizeof(variable));
+    assert(ptr);
+    arr_of_var->arr = ptr;
     arr_of_var->num_of_vars++;
     arr_of_var->arr[arr_of_var->num_of_vars - 1] = new_variable; 
 
-    return -(arr_of_var->num_of_vars - 1);
+    printf("NEW VARIABLE!\n");
+    return (arr_of_var->num_of_vars - 1);
 }
 //----------------------------------------------------------------------------
 double is_node_type_number(const char* str_node_data){

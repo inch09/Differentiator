@@ -348,6 +348,7 @@ void create_var_node_viz(tree_diff_node_t* node, FILE* viz_file, variable_arr* a
 
     for(size_t i = 0; i < arr->num_of_vars; i++){
         if(i == (size_t)(node->val).var){
+            printf("%d, <%s>\n", i, arr->arr[i].name);
             strcpy(var_name, (arr->arr[i]).name);
             break;
         }

@@ -19,13 +19,15 @@ int main(){
     FILE* pre_order = fopen("pre_order.txt", "r");
     assert(pre_order);
 
-    variable_arr arr = {};
-    arr.arr = (variable*) calloc(0, sizeof(variable));
-    arr.num_of_vars = 0;
+    variable_arr arr_of_var = {};
+    arr_of_var.arr = (variable*) calloc(0, sizeof(variable));
+    assert(arr_of_var.arr);
+    arr_of_var.num_of_vars = 0;
 
     char* str_buf = create_str_buffer("pre_order.txt");
-    tree_diff_node_t* pre_order_tree = parse_pre_order(str_buf, &arr);
+    tree_diff_node_t* pre_order_tree = parse_pre_order(str_buf, &arr_of_var);
     free(str_buf);
+
 
 
     // tree_diff_node_t* copy_root = subtree_copy(node1);
@@ -34,9 +36,9 @@ int main(){
     constant_folding_tree(diff_tree);
     delete_neutral_elements(diff_tree);
 
-    tree_viz(diff_tree, file_with_deritative, &arr);
-    tree_viz(pre_order_tree, viz_file, &arr);
-    tex_viz_of_tree(diff_tree, formula_tex, &arr);
+    tree_viz(diff_tree, file_with_deritative, &arr_of_var);
+    tree_viz(pre_order_tree, viz_file, &arr_of_var);
+    tex_viz_of_tree(diff_tree, formula_tex, &arr_of_var);
 
     //printf("%lf\n", calculate_subtree(diff_tree, sqrt(2)));
 

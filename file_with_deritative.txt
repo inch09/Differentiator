@@ -1,0 +1,25 @@
+digraph{
+node000001d7aa701510[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701560[shape = circle, label = "/", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701ce0[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+node000001d7aa701bc0[shape = circle, label = "^", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701e00[shape = circle, label = "cos", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701d70[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node000001d7aa701c20[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+node000001d7aa701e30[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+{rank = same; node000001d7aa701c20; node000001d7aa701e30};
+node000001d7aa701ec0[shape = Mrecord, label = "2", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node000001d7aa701e00; node000001d7aa701ec0};
+{rank = same; node000001d7aa701ce0; node000001d7aa701bc0};
+node000001d7aa701e90[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node000001d7aa701560; node000001d7aa701e90};
+node000001d7aa701510->node000001d7aa701560;
+node000001d7aa701560->node000001d7aa701ce0;
+node000001d7aa701560->node000001d7aa701bc0;
+node000001d7aa701bc0->node000001d7aa701e00;
+node000001d7aa701e00->node000001d7aa701d70;
+node000001d7aa701d70->node000001d7aa701c20;
+node000001d7aa701d70->node000001d7aa701e30;
+node000001d7aa701bc0->node000001d7aa701ec0;
+node000001d7aa701510->node000001d7aa701e90;
+}
