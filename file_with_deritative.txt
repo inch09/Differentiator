@@ -1,3 +1,0 @@
-digraph{
-node0000021735be14f0[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
-}

@@ -1,5 +1,8 @@
+
 #ifndef DEFINES_H
 #define DEFINES_H
+
+#include <stddef.h>
 
 extern const char* arr_operations[]; 
 extern const char* arr_variables[];
@@ -31,7 +34,12 @@ enum type_of_operation{
 struct variable{
     char* name;
     double value;
-};    
+};
+//-----------------------------------------------------------------
+struct variable_arr{
+    variable* arr;
+    size_t num_of_vars;
+};
 //-----------------------------------------------------------------
 enum type_of_variable{
     X = 0,
@@ -41,7 +49,7 @@ enum type_of_variable{
 union node_value{
     double num;
     type_of_operation op_type;
-    type_of_variable var;
+    int var;
 };
 //-----------------------------------------------------------------
 struct tree_diff_node_t{

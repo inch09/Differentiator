@@ -8,16 +8,22 @@
 #include <math.h>
 
 
-double  calculate_subtree(tree_diff_node_t* node, double val_of_var){
+double  calculate_subtree(tree_diff_node_t* node, variable_arr* arr){
     assert(node);
 
     if(node->type == NUM) return (node->val).num;
-    if(node->type == VAR) return val_of_var;
+    if(node->type == VAR){
+        for(size_t i = 0; i < arr->num_of_vars; i++){
+            if((size_t)(node->val).var == i) return (arr->arr[i]).value;
+        } 
+        printf("Unknowm var\n");
+        return NAN;
+    }
     if(node->type == OP){
         double operand1 = NAN;
         double operand2 = NAN;
-        if(is_node_have_left(node))  operand1 = calculate_subtree(node->left, val_of_var);
-        if(is_node_have_right(node)) operand2 = calculate_subtree(node->right, val_of_var);
+        if(is_node_have_left(node))  operand1 = calculate_subtree(node->left, arr);
+        if(is_node_have_right(node)) operand2 = calculate_subtree(node->right, arr);
         return calculate_operation(node, operand1, operand2);
     }
 

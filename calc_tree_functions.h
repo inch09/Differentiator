@@ -3,7 +3,7 @@
 
 #include "defines.h"
 //-----------------------------------------------------------------
-double calculate_subtree(tree_diff_node_t* node, double val_of_var);
+double calculate_subtree(tree_diff_node_t* node, variable_arr* arr);
 double calculate_operation(tree_diff_node_t* node, double operand1, double operand2);
 double calculate_constant_subtree(tree_diff_node_t* node);
 void constant_folding_tree(tree_diff_node_t* node);

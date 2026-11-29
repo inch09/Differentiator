@@ -48,8 +48,9 @@ char* convert_str_to_read_pre_order(const char* str_buf){
     return new_buf;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* parse_pre_order(const char* str_buf){
+tree_diff_node_t* parse_pre_order(const char* str_buf, variable_arr* arr_of_var){
     assert(str_buf);
+    assert(arr_of_var);
 
     static char* convert_str = convert_str_to_read_pre_order(str_buf);
     assert(convert_str);
@@ -57,14 +58,14 @@ tree_diff_node_t* parse_pre_order(const char* str_buf){
     int num_of_child = 0;
     static int ind_in_str = 0;
 
-    tree_diff_node_t* node = parse_node_data(convert_str + ind_in_str);
+    tree_diff_node_t* node = parse_node_data(convert_str + ind_in_str, arr_of_var);
     assert(node);
 
     while (convert_str[ind_in_str] != '\0'){
         if(convert_str[ind_in_str] == '('){ 
             num_of_child++;
             ind_in_str++;
-            tree_diff_node_t* child_node = parse_pre_order(convert_str); 
+            tree_diff_node_t* child_node = parse_pre_order(convert_str, arr_of_var); 
             set_node_parent(child_node, node);
             if(num_of_child == 1) set_node_left (node, child_node);
             if(num_of_child == 2) set_node_right(node, child_node);
@@ -81,8 +82,9 @@ tree_diff_node_t* parse_pre_order(const char* str_buf){
     return node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* parse_node_data(const char* str_buf){
+tree_diff_node_t* parse_node_data(const char* str_buf, variable_arr* arr_of_var){
     assert(str_buf);
+    assert(arr_of_var);
 
     size_t i = 0;
     size_t count_symbols = 0;  
@@ -107,12 +109,17 @@ tree_diff_node_t* parse_node_data(const char* str_buf){
     int oper_type = is_node_type_operation(node_data);
     if(oper_type >= 0) return _OP((type_of_operation) oper_type);
 
-    printf("<%s>\n", node_data);
-    int var_type = is_node_type_variable(node_data);
-    if(var_type >= 0) return _VAR((type_of_variable) var_type);
-
     double num =  is_node_type_number(node_data);
     if(!isnan(num)) return _NUM(num);
+
+    printf("<%s>\n", node_data);
+    int var_type = is_node_type_variable(node_data, arr_of_var);
+    if(var_type >= 0) return _VAR(var_type);
+    else{
+        printf("New variable!\n");
+        return _VAR(abs(var_type));
+    }
+
 
     printf("Unknown type of node\n");
     return NULL;
@@ -132,18 +139,29 @@ int is_node_type_operation(const char* str_node_data){
     return code_of_op;
 }
 //----------------------------------------------------------------------------
-int is_node_type_variable(const char* str_node_data){
+int is_node_type_variable(const char* str_node_data, variable_arr* arr_of_var){
     assert(str_node_data);
+    assert(arr_of_var);
 
     size_t count_of_var = sizeof(arr_variables) / sizeof(arr_variables[0]);
     int code_of_var = -1;
     for(size_t i = 0; i < count_of_var; i++){
-        if(strcmp(str_node_data, arr_variables[i]) == 0){
+        if(strcmp((arr_of_var->arr)[i].name, str_node_data) == 0){
             code_of_var = i;
-            break;
         }
     }
-    return code_of_var;
+    if(code_of_var >= 0) return code_of_var;
+
+    variable new_variable = {};
+    new_variable.name = (char*) calloc(strlen(str_node_data) + 1, sizeof(char));
+    assert(new_variable.name);
+    strcpy(new_variable.name, str_node_data);
+
+    realloc(arr_of_var->arr, (arr_of_var->num_of_vars + 1) * sizeof(variable));
+    arr_of_var->num_of_vars++;
+    arr_of_var->arr[arr_of_var->num_of_vars - 1] = new_variable; 
+
+    return -(arr_of_var->num_of_vars - 1);
 }
 //----------------------------------------------------------------------------
 double is_node_type_number(const char* str_node_data){

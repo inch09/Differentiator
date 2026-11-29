@@ -40,7 +40,7 @@ tree_diff_node_t* create_num_node(type_of_node type, double num, tree_diff_node_
     return new_node;
 }
 //-----------------------------------------------------------------
-tree_diff_node_t* create_var_node(type_of_node type, type_of_variable var, tree_diff_node_t* left, tree_diff_node_t* right, tree_diff_node_t* parent){
+tree_diff_node_t* create_var_node(type_of_node type, int var, tree_diff_node_t* left, tree_diff_node_t* right, tree_diff_node_t* parent){
     assert(type == VAR);
 
     node_value union_var = {.var = var};
@@ -117,16 +117,16 @@ bool is_node_have_parent(tree_diff_node_t* node){
     return (node->parent != NULL);
 }
 //-----------------------------------------------------------------
-void tex_viz_of_tree(tree_diff_node_t* node, FILE* tex_file){
+void tex_viz_of_tree(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
     assert(node);
     assert(tex_file);
 
     fprintf(tex_file, "$");
-    tex_viz_of_nodes(node, tex_file);
+    tex_viz_of_nodes(node, tex_file, arr);
     fprintf(tex_file, "$");
 }
 //-----------------------------------------------------------------
-void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file){
+void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
     assert(node);
     assert(tex_file);
 
@@ -136,103 +136,100 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file){
         return;
     }
     if(node->type == VAR){
-        switch((node->val).var){
-            case X:
-                fprintf(tex_file, "{x}");
+        for(size_t i = 0; i < arr->num_of_vars; i++){
+            if(i == (size_t)(node->val).var){
+                fprintf(tex_file, "{%s}", (arr->arr[i]).name);
                 return;
-            case Y:
-                fprintf(tex_file, "{y}");
-                return;
-            default:
-                fprintf(tex_file, "Invalid variable\n");
-                return;
+            }
         }
+        fprintf(tex_file, "Unknown variable");
+        return;
     }
     if(node->type == OP){
         switch ((node->val).op_type){
         case ADD:
             fprintf(tex_file, "(");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "+");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, ")");
             return;
         case SUB:
             fprintf(tex_file, "(");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "-");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, ")");
             return;
         case MUL:
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "\\cdot");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             return;
         case DIV:
             fprintf(tex_file, "\\frac{");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "}");
             fprintf(tex_file, "{");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}");
             return;
         case POW:
             fprintf(tex_file, "({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             fprintf(tex_file, "^");
             fprintf(tex_file, "{");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}");
             return;
         case LOG:
             fprintf(tex_file, "{log_{");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "}");
             fprintf(tex_file, " ");
             fprintf(tex_file, "{");
-            tex_viz_of_nodes(node->right, tex_file);
+            tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}}");
             return;
         case SIN:
             fprintf(tex_file, "\\sin({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case COS:
             fprintf(tex_file, "\\cos({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case TG:
             fprintf(tex_file, "\\tan({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case CTG:
             fprintf(tex_file, "\\cot({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case ARCSIN:
             fprintf(tex_file, "\\arcsin({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case ARCCOS:
             fprintf(tex_file, "\\arccos({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case ARCTG:
             fprintf(tex_file, "\\arctan({");
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");
             return;
         case ARCCTG:
             fprintf(tex_file, "\\arctan({");//////fix in tex net arccot
-            tex_viz_of_nodes(node->left, tex_file);
+            tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "})");  
             return;  
         default:
@@ -244,17 +241,17 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file){
     fprintf(tex_file, "Invalid type of node\n");
 }
 //-----------------------------------------------------------------
-void tree_viz(tree_diff_node_t* root, FILE* viz_file){
+void tree_viz(tree_diff_node_t* root, FILE* viz_file, variable_arr* arr){
     assert(root);
     assert(viz_file);
 
     fprintf(viz_file, "digraph{\n");
-    create_node_viz(root, viz_file);
+    create_node_viz(root, viz_file, arr);
     create_edge_viz(root, viz_file);
     fprintf(viz_file, "}");
 }
 //----------------------------------------------------------------------------
-void create_node_viz(tree_diff_node_t* node, FILE* viz_file){
+void create_node_viz(tree_diff_node_t* node, FILE* viz_file, variable_arr* arr){
     assert(node);
     assert(viz_file);
 
@@ -263,7 +260,7 @@ void create_node_viz(tree_diff_node_t* node, FILE* viz_file){
             create_op_node_viz(node, viz_file);
             break;
         case VAR:
-            create_var_node_viz(node, viz_file);
+            create_var_node_viz(node, viz_file, arr);
             break;
         case NUM:
             create_num_node_viz(node, viz_file);
@@ -273,8 +270,8 @@ void create_node_viz(tree_diff_node_t* node, FILE* viz_file){
             break;
     }
 
-    if(is_node_have_left(node))  create_node_viz(node->left,  viz_file); 
-    if(is_node_have_right(node)) create_node_viz(node->right, viz_file);
+    if(is_node_have_left(node))  create_node_viz(node->left,  viz_file, arr); 
+    if(is_node_have_right(node)) create_node_viz(node->right, viz_file, arr);
     
     if(is_node_have_left(node) && is_node_have_right(node)){
         fprintf(viz_file, "{rank = same; node%p; node%p};\n", (void*) node->left, (void*) node->right);
@@ -341,24 +338,22 @@ void create_op_node_viz(tree_diff_node_t* node, FILE* viz_file){
 
 }
 //----------------------------------------------------------------------------
-void create_var_node_viz(tree_diff_node_t* node, FILE* viz_file){
+void create_var_node_viz(tree_diff_node_t* node, FILE* viz_file, variable_arr* arr){
     assert(node);
     assert(viz_file);
     assert(node->type == VAR);
 
-    const size_t max_size_of_var_name = 4;
+    const size_t max_size_of_var_name = 10;
     char var_name[max_size_of_var_name] = "";
 
-    switch((node->val).var){
-        case X:
-            strcpy(var_name, "x");
+    for(size_t i = 0; i < arr->num_of_vars; i++){
+        if(i == (size_t)(node->val).var){
+            strcpy(var_name, (arr->arr[i]).name);
             break;
-        case Y:
-            strcpy(var_name, "y");
-            break;
+        }
     }
-    fprintf(viz_file, "node%p[shape = square, label = \"%s\", style = \"filled\", fillcolor = \"#fff0b6\"];\n", (void*) node, var_name);
 
+    fprintf(viz_file, "node%p[shape = square, label = \"%s\", style = \"filled\", fillcolor = \"#fff0b6\"];\n", (void*) node, var_name);
 }
 //----------------------------------------------------------------------------
 void create_num_node_viz(tree_diff_node_t* node, FILE* viz_file){
