@@ -35,24 +35,19 @@ double calculate_operation(tree_diff_node_t* node, double operand1, double opera
 
     switch ((node->val).op_type)
     {
-    case ADD: return operand1 + operand2;
-    case SUB: return operand1 - operand2;
-    case MUL: return operand1 * operand2;
-    case DIV:
-        if(operand2 == 0){
-            printf("Division by zero\n");
-            assert(0);
-        }     
-        return operand1 / operand2;
-    case POW: return pow(operand1, operand2);
-    case LOG: return log(operand2) / log(operand1);
-    case SIN: return sin(operand1);
-    case COS: return cos(operand1);
-    case TG: return tan(operand1);
-    case CTG: return 1 / tan(operand1);
+    case ADD:    return operand1 + operand2;
+    case SUB:    return operand1 - operand2;
+    case MUL:    return operand1 * operand2;
+    case DIV:    return operand1 / operand2;
+    case POW:    return pow(operand1, operand2);
+    case LOG:    return log(operand2) / log(operand1);
+    case SIN:    return sin(operand1);
+    case COS:    return cos(operand1);
+    case TG:     return tan(operand1);
+    case CTG:    return 1 / tan(operand1);
     case ARCSIN: return asin(operand1); 
     case ARCCOS: return acos(operand1);
-    case ARCTG: return atan(operand1);
+    case ARCTG:  return atan(operand1);
     case ARCCTG: return (M_PI / 2) - atan(operand1);
 
 
