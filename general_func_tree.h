@@ -21,6 +21,8 @@ bool is_node_have_parent(tree_diff_node_t* node);
 //-----------------------------------------------------------------
 void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr);
 void tex_viz_of_tree(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr);
+void tex_viz_of_var(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr);
+void tex_viz_of_op(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr);
 //-----------------------------------------------------------------
 void tree_viz(tree_diff_node_t* root, FILE* viz_file, variable_arr* arr);
 void create_node_viz(tree_diff_node_t* node, FILE* viz_file, variable_arr* arr);

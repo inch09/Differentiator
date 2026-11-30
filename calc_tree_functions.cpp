@@ -225,41 +225,50 @@ void delete_neutral_pow_elements(tree_diff_node_t* node){
     }
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* diff(tree_diff_node_t* node){
+tree_diff_node_t* diff(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
+    assert(arr_of_var);
+    assert(var_name);
 
     if(node->type == NUM) return _NUM(0);
-    if(node->type == VAR) return _NUM(1);
+    if(node->type == VAR){
+        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) == 0){
+            printf("YESSS\n");
+            return _NUM(1);
+        }  
+        printf("NO\n");
+        return _NUM(0);
+    }
     if(node->type == OP){
         switch((node->val).op_type){
             case ADD:
-                return deritative_sum(node);
+                return deritative_sum(node, arr_of_var, var_name);
             case SUB:
-                return deritative_difference(node);
+                return deritative_difference(node, arr_of_var, var_name);
             case MUL:
-                return deritative_product(node);
+                return deritative_product(node, arr_of_var, var_name);
             case DIV:
-                return deritative_quotient(node);
+                return deritative_quotient(node, arr_of_var, var_name);
             case POW:
-                return deritative_general_pow_function(node);
+                return deritative_general_pow_function(node, arr_of_var, var_name);
             case LOG:
-                return deritative_log_function(node);
+                return deritative_log_function(node, arr_of_var, var_name);
             case SIN:
-                return deritative_sin(node);
+                return deritative_sin(node, arr_of_var, var_name);
             case COS:
-                return deritative_cos(node);
+                return deritative_cos(node, arr_of_var, var_name);
             case TG:
-                return deritative_tg(node);
+                return deritative_tg(node, arr_of_var, var_name);
             case CTG:
-                return deritative_ctg(node);   
+                return deritative_ctg(node, arr_of_var, var_name);   
             case ARCSIN:
-                return deritative_arcsin(node);
+                return deritative_arcsin(node, arr_of_var, var_name);
             case ARCCOS:
-                return deritative_arccos(node);
+                return deritative_arccos(node, arr_of_var, var_name);
             case ARCTG:
-                return deritative_arctg(node);
+                return deritative_arctg(node, arr_of_var, var_name);
             case ARCCTG:
-                return deritative_arcctg(node);     
+                return deritative_arcctg(node, arr_of_var, var_name);     
             default:
                 return NULL;
         }
@@ -269,31 +278,31 @@ tree_diff_node_t* diff(tree_diff_node_t* node){
     return NULL;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_sum(tree_diff_node_t* node){
+tree_diff_node_t* deritative_sum(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == ADD);
 
     tree_diff_node_t* add_node = _ADD();
-    tree_diff_node_t* diff_left  = _DIFFL(node);
-    tree_diff_node_t* diff_right = _DIFFR(node);
+    tree_diff_node_t* diff_left  = _DIFFL(node, arr_of_var, var_name);
+    tree_diff_node_t* diff_right = _DIFFR(node, arr_of_var, var_name);
     link_nodes(add_node, diff_left, diff_right);
     return add_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_difference(tree_diff_node_t* node){
+tree_diff_node_t* deritative_difference(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == SUB);
 
     tree_diff_node_t* sub_node = _SUB();
-    tree_diff_node_t* diff_left  = _DIFFL(node);
-    tree_diff_node_t* diff_right = _DIFFR(node);
+    tree_diff_node_t* diff_left  = _DIFFL(node, arr_of_var, var_name);
+    tree_diff_node_t* diff_right = _DIFFR(node, arr_of_var, var_name);
     link_nodes(sub_node, diff_left, diff_right);
     return sub_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_product(tree_diff_node_t* node){
+tree_diff_node_t* deritative_product(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == MUL);
@@ -303,18 +312,18 @@ tree_diff_node_t* deritative_product(tree_diff_node_t* node){
     tree_diff_node_t* mul_node2 = _MUL();
     link_nodes(add_node, mul_node1, mul_node2);
 
-    tree_diff_node_t* diff_left  = _DIFFL(node);
+    tree_diff_node_t* diff_left  = _DIFFL(node, arr_of_var, var_name);
     tree_diff_node_t* right_copy = _COPYR(node);
     link_nodes(mul_node1, diff_left, right_copy);
 
-    tree_diff_node_t* diff_right = _DIFFR(node);
+    tree_diff_node_t* diff_right = _DIFFR(node, arr_of_var, var_name);
     tree_diff_node_t* left_copy = _COPYL(node);
     link_nodes(mul_node2, diff_right, left_copy);
 
     return add_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_quotient(tree_diff_node_t* node){
+tree_diff_node_t* deritative_quotient(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == DIV);
@@ -329,11 +338,11 @@ tree_diff_node_t* deritative_quotient(tree_diff_node_t* node){
     tree_diff_node_t* mul_node2 = _MUL();
     link_nodes(sub_node, mul_node1, mul_node2);
 
-    tree_diff_node_t* diff_left  = _DIFFL(node);
+    tree_diff_node_t* diff_left  = _DIFFL(node, arr_of_var, var_name);
     tree_diff_node_t* right_copy1 = _COPYR(node);
     link_nodes(mul_node1, diff_left, right_copy1);
 
-    tree_diff_node_t* diff_right = _DIFFR(node);
+    tree_diff_node_t* diff_right = _DIFFR(node, arr_of_var, var_name);
     tree_diff_node_t* left_copy = _COPYL(node);
     link_nodes(mul_node2, diff_right, left_copy);
 
@@ -345,19 +354,19 @@ tree_diff_node_t* deritative_quotient(tree_diff_node_t* node){
  
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_general_pow_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_general_pow_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == POW);
 
     if((node->right)->type == NUM && (node->left)->type == NUM) return _NUM(0);
-    if((node->right)->type == NUM) return deritative_pow_function(node);
-    if((node->left)->type == NUM) return deritative_exponential_function(node);
+    if((node->right)->type == NUM) return deritative_pow_function(node, arr_of_var, var_name);
+    if((node->left)->type == NUM) return deritative_exponential_function(node, arr_of_var, var_name);
 
-    return deritative_pow_and_exponential_function(node);
+    return deritative_pow_and_exponential_function(node, arr_of_var, var_name);
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == POW);
@@ -365,6 +374,9 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node){
 
     if((node->left)->type == NUM) return _NUM(0);
     if((node->left)->type == VAR){
+        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) != 0){
+            return _NUM(0);
+        }  
         tree_diff_node_t* mul_node = _MUL();
         tree_diff_node_t* first_factor = _NUM(((node->right)->val).num);
         tree_diff_node_t* second_factor = _POW();
@@ -378,7 +390,7 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node){
     if((node->left)->type == OP){
         tree_diff_node_t* global_mul_mode = _MUL();
         tree_diff_node_t* first_global_factor = _MUL();
-        tree_diff_node_t* second_global_factor = _DIFFL(node);
+        tree_diff_node_t* second_global_factor = _DIFFL(node, arr_of_var, var_name);
         link_nodes(global_mul_mode, first_global_factor, second_global_factor);
 
         tree_diff_node_t* first_factor = _NUM(((node->right)->val).num);
@@ -396,7 +408,7 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node){
     return NULL;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == POW);
@@ -404,6 +416,10 @@ tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node){
 
     if((node->right)->type == NUM) return _NUM(0);
     if((node->right)->type == VAR){
+        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) != 0){
+            printf("YESSS\n");
+            return _NUM(0);
+        } 
         tree_diff_node_t* mul_node = _MUL();
         tree_diff_node_t* first_factor = _POW();
         tree_diff_node_t* second_factor = _LOG();
@@ -422,7 +438,7 @@ tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node){
     if((node->right)->type == OP){
         tree_diff_node_t* global_mul_node = _MUL();
         tree_diff_node_t* first_global_factor = _MUL();
-        tree_diff_node_t* second_global_factor = _DIFFR(node);
+        tree_diff_node_t* second_global_factor = _DIFFR(node, arr_of_var, var_name);
         link_nodes(global_mul_node, first_global_factor, second_global_factor);
 
         tree_diff_node_t* first_factor = _POW();
@@ -444,7 +460,7 @@ tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node){
     return NULL;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == POW);
@@ -463,7 +479,7 @@ tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node
     tree_diff_node_t* second_addend = _MUL();
     link_nodes(global_second_factor, first_addend, second_addend);
 
-    tree_diff_node_t* first_factor_in_first_addend = _DIFFR(node);
+    tree_diff_node_t* first_factor_in_first_addend = _DIFFR(node, arr_of_var, var_name);
     tree_diff_node_t* second_factor_in_first_addend = _LOG();
     tree_diff_node_t* base_of_logarithm = _NUM(M_E);
     tree_diff_node_t* argument_of_logarithm = _COPYL(node);
@@ -472,7 +488,7 @@ tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node
 
     tree_diff_node_t* first_factor_in_second_addend = _COPYR(node);
     tree_diff_node_t* second_factor_in_second_addend = _DIV();
-    tree_diff_node_t* numerator_node = _DIFFL(node);
+    tree_diff_node_t* numerator_node = _DIFFL(node, arr_of_var, var_name);
     tree_diff_node_t* denumerator_node = _COPYL(node);
     link_nodes(second_addend, first_factor_in_second_addend, second_factor_in_second_addend);
     link_nodes(second_factor_in_second_addend, numerator_node, denumerator_node);
@@ -480,18 +496,18 @@ tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node
     return global_mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_log_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_log_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == LOG);
 
     if((node->right)->type == NUM && (node->left)->type == NUM) return _NUM(0);
-    if((node->left)->type == NUM) return deritative_log_with_const_base_function(node);  
+    if((node->left)->type == NUM) return deritative_log_with_const_base_function(node, arr_of_var, var_name);  
     
-    return deritative_general_log_function(node);
+    return deritative_general_log_function(node, arr_of_var, var_name);
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_log_with_const_base_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_log_with_const_base_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == LOG);
@@ -500,7 +516,7 @@ tree_diff_node_t* deritative_log_with_const_base_function(tree_diff_node_t* node
     if((node->right)->type == NUM) return _NUM(0);
     if((node->right)->type == VAR || (node->right)->type == OP){
         tree_diff_node_t* div_node = _DIV();
-        tree_diff_node_t* numerator_node = _DIFFR(node);
+        tree_diff_node_t* numerator_node = _DIFFR(node, arr_of_var, var_name);
         tree_diff_node_t* denumerator_node = _MUL();
         link_nodes(div_node, numerator_node, denumerator_node);
 
@@ -519,7 +535,7 @@ tree_diff_node_t* deritative_log_with_const_base_function(tree_diff_node_t* node
     return NULL;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_general_log_function(tree_diff_node_t* node){
+tree_diff_node_t* deritative_general_log_function(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == LOG);
@@ -542,7 +558,7 @@ tree_diff_node_t* deritative_general_log_function(tree_diff_node_t* node){
     tree_diff_node_t* second_factor_minuend = _LOG();
     link_nodes(minuend, first_factor_minuend, second_factor_minuend);
 
-    tree_diff_node_t* numerator_first_fact_min = _DIFFR(node);
+    tree_diff_node_t* numerator_first_fact_min = _DIFFR(node, arr_of_var, var_name);
     tree_diff_node_t* denumerator_first_fact_min = _COPYR(node);
     link_nodes(first_factor_minuend, numerator_first_fact_min, denumerator_first_fact_min);
 
@@ -555,7 +571,7 @@ tree_diff_node_t* deritative_general_log_function(tree_diff_node_t* node){
     tree_diff_node_t* second_factor_subtrahend = _LOG();
     link_nodes(subtrahend, first_factor_subtrahend, second_factor_subtrahend);
 
-    tree_diff_node_t* numerator_first_fact_sub = _DIFFL(node);
+    tree_diff_node_t* numerator_first_fact_sub = _DIFFL(node, arr_of_var, var_name);
     tree_diff_node_t* denumerator_first_fact_sub = _COPYL(node);
     link_nodes(first_factor_subtrahend, numerator_first_fact_sub, denumerator_first_fact_sub);
 
@@ -568,7 +584,7 @@ tree_diff_node_t* deritative_general_log_function(tree_diff_node_t* node){
     return div_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_sin(tree_diff_node_t* node){
+tree_diff_node_t* deritative_sin(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == SIN);
@@ -577,13 +593,13 @@ tree_diff_node_t* deritative_sin(tree_diff_node_t* node){
     tree_diff_node_t* cos_node = _COS();
     tree_diff_node_t* cos_arg = _COPYL(node);
     link_nodes(cos_node, cos_arg, NULL);
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, cos_node, second_factor);
 
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_cos(tree_diff_node_t* node){
+tree_diff_node_t* deritative_cos(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == COS);
@@ -595,20 +611,20 @@ tree_diff_node_t* deritative_cos(tree_diff_node_t* node){
     link_nodes(negative_mul_node, minus_one, sin_node);
     tree_diff_node_t* sin_arg = _COPYL(node);
     link_nodes(sin_node, sin_arg, NULL);
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, negative_mul_node, second_factor);
 
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_tg(tree_diff_node_t* node){
+tree_diff_node_t* deritative_tg(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == TG);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* first_factor = _DIV();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, first_factor, second_factor);
 
     tree_diff_node_t* num_first_factor = _NUM(1);
@@ -625,14 +641,14 @@ tree_diff_node_t* deritative_tg(tree_diff_node_t* node){
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_ctg(tree_diff_node_t* node){
+tree_diff_node_t* deritative_ctg(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == CTG);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* negative_first_factor = _MUL();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, negative_first_factor, second_factor);
 
     tree_diff_node_t* minus_one = _NUM(-1);
@@ -653,12 +669,12 @@ tree_diff_node_t* deritative_ctg(tree_diff_node_t* node){
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_arcsin(tree_diff_node_t* node){
+tree_diff_node_t* deritative_arcsin(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* first_factor = _DIV();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, first_factor, second_factor);
 
     tree_diff_node_t* numerator = _NUM(1);
@@ -680,12 +696,12 @@ tree_diff_node_t* deritative_arcsin(tree_diff_node_t* node){
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_arccos(tree_diff_node_t* node){
+tree_diff_node_t* deritative_arccos(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* first_factor = _DIV();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, first_factor, second_factor);
 
     tree_diff_node_t* numerator = _NUM(-1);
@@ -707,12 +723,12 @@ tree_diff_node_t* deritative_arccos(tree_diff_node_t* node){
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_arctg(tree_diff_node_t* node){
+tree_diff_node_t* deritative_arctg(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* first_factor = _DIV();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, first_factor, second_factor);
 
     tree_diff_node_t* numerator = _NUM(1);
@@ -730,12 +746,12 @@ tree_diff_node_t* deritative_arctg(tree_diff_node_t* node){
     return mul_node;
 }
 //----------------------------------------------------------------------------
-tree_diff_node_t* deritative_arcctg(tree_diff_node_t* node){
+tree_diff_node_t* deritative_arcctg(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){
     assert(node);
 
     tree_diff_node_t* mul_node = _MUL();
     tree_diff_node_t* first_factor = _DIV();
-    tree_diff_node_t* second_factor = _DIFFL(node);
+    tree_diff_node_t* second_factor = _DIFFL(node, arr_of_var, var_name);
     link_nodes(mul_node, first_factor, second_factor);
 
     tree_diff_node_t* numerator = _NUM(-1);

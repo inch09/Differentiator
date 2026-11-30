@@ -1,15 +1,8 @@
 digraph{
-node000001d7aa7018b0[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
-node000001d7aa701900[shape = circle, label = "tg", style = "filled", fillcolor = "#8cd1e4"];
-node000001d7aa701950[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
-node000001d7aa7019a0[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
-node000001d7aa701a10[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
-{rank = same; node000001d7aa7019a0; node000001d7aa701a10};
-node000001d7aa701ab0[shape = square, label = "z", style = "filled", fillcolor = "#fff0b6"];
-{rank = same; node000001d7aa701900; node000001d7aa701ab0};
-node000001d7aa7018b0->node000001d7aa701900;
-node000001d7aa701900->node000001d7aa701950;
-node000001d7aa701950->node000001d7aa7019a0;
-node000001d7aa701950->node000001d7aa701a10;
-node000001d7aa7018b0->node000001d7aa701ab0;
+node00000297bfb718a0[shape = circle, label = "log", style = "filled", fillcolor = "#8cd1e4"];
+node00000297bfb71910[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+node00000297bfb71960[shape = Mrecord, label = "2", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node00000297bfb71910; node00000297bfb71960};
+node00000297bfb718a0->node00000297bfb71910;
+node00000297bfb718a0->node00000297bfb71960;
 }

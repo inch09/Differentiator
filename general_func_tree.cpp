@@ -136,17 +136,39 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr)
         return;
     }
     if(node->type == VAR){
-        for(size_t i = 0; i < arr->num_of_vars; i++){
-            if(i == (size_t)(node->val).var){
-                fprintf(tex_file, "{%s}", (arr->arr[i]).name);
-                return;
-            }
-        }
-        fprintf(tex_file, "Unknown variable");
+        tex_viz_of_var(node, tex_file, arr);
         return;
     }
     if(node->type == OP){
-        switch ((node->val).op_type){
+        tex_viz_of_op(node, tex_file, arr);
+    }
+
+    fprintf(tex_file, "Invalid type of node\n");
+}
+//-----------------------------------------------------------------
+void tex_viz_of_var(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+    assert(node->type == VAR);
+
+    for(size_t i = 0; i < arr->num_of_vars; i++){
+        if(i == (size_t)(node->val).var){
+            fprintf(tex_file, "{%s}", (arr->arr[i]).name);
+            return;
+        }
+    }
+    fprintf(tex_file, "Unknown variable");
+    return;
+}
+//-----------------------------------------------------------------
+void tex_viz_of_op(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+    assert(node->type == OP);
+
+    switch ((node->val).op_type){
         case ADD:
             fprintf(tex_file, "(");
             tex_viz_of_nodes(node->left, tex_file, arr);
@@ -169,26 +191,21 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr)
         case DIV:
             fprintf(tex_file, "\\frac{");
             tex_viz_of_nodes(node->left, tex_file, arr);
-            fprintf(tex_file, "}");
-            fprintf(tex_file, "{");
+            fprintf(tex_file, "}{");
             tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}");
             return;
         case POW:
             fprintf(tex_file, "({");
             tex_viz_of_nodes(node->left, tex_file, arr);
-            fprintf(tex_file, "})");
-            fprintf(tex_file, "^");
-            fprintf(tex_file, "{");
+            fprintf(tex_file, "})^{");
             tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}");
             return;
         case LOG:
             fprintf(tex_file, "{log_{");
             tex_viz_of_nodes(node->left, tex_file, arr);
-            fprintf(tex_file, "}");
-            fprintf(tex_file, " ");
-            fprintf(tex_file, "{");
+            fprintf(tex_file, "} {");
             tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}}");
             return;
@@ -236,9 +253,7 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr)
             fprintf(tex_file, "Invalid type of operation\n");
             return;
         }
-    }
-
-    fprintf(tex_file, "Invalid type of node\n");
+    return;
 }
 //-----------------------------------------------------------------
 void tree_viz(tree_diff_node_t* root, FILE* viz_file, variable_arr* arr){

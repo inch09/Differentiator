@@ -12,7 +12,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-const char* arr_operations[] = {"+", "-", "*", "/", "^", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+const char* arr_operations[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_variables[] = {"x", "y"};
 
 char* convert_str_to_read_pre_order(const char* str_buf){
@@ -58,10 +58,7 @@ tree_diff_node_t* parse_pre_order(const char* str_buf, variable_arr* arr_of_var)
     int num_of_child = 0;
     static int ind_in_str = 0;
 
-    printf("1\n");
     tree_diff_node_t* node = parse_node_data(convert_str + ind_in_str, arr_of_var);
-    printf("var num = %d\n", (node->val).var);
-    printf("2\n");
     assert(node);
 
     while (convert_str[ind_in_str] != '\0'){

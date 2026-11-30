@@ -31,7 +31,7 @@ int main(){
 
 
     // tree_diff_node_t* copy_root = subtree_copy(node1);
-    tree_diff_node_t* diff_tree = diff(pre_order_tree);
+    tree_diff_node_t* diff_tree = diff(pre_order_tree, &arr_of_var, "x");
 
     constant_folding_tree(diff_tree);
     delete_neutral_elements(diff_tree);
@@ -44,6 +44,8 @@ int main(){
 
     delete_tree(pre_order_tree);
     delete_tree(diff_tree);
+
+    printf("END");
 
     fclose(pre_order);
     fclose(file_with_deritative);
