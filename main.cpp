@@ -30,6 +30,8 @@ int main(){
 
 
 
+
+
     // tree_diff_node_t* copy_root = subtree_copy(node1);
     tree_diff_node_t* diff_tree = diff(pre_order_tree, &arr_of_var, "x");
 

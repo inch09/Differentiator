@@ -1,8 +1,8 @@
 digraph{
-node00000297bfb718a0[shape = circle, label = "log", style = "filled", fillcolor = "#8cd1e4"];
-node00000297bfb71910[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
-node00000297bfb71960[shape = Mrecord, label = "2", style = "filled", fillcolor = "#f79eef"];
-{rank = same; node00000297bfb71910; node00000297bfb71960};
-node00000297bfb718a0->node00000297bfb71910;
-node00000297bfb718a0->node00000297bfb71960;
+node000001aa0e1118a0[shape = circle, label = "^", style = "filled", fillcolor = "#8cd1e4"];
+node000001aa0e111910[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+node000001aa0e111960[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
+{rank = same; node000001aa0e111910; node000001aa0e111960};
+node000001aa0e1118a0->node000001aa0e111910;
+node000001aa0e1118a0->node000001aa0e111960;
 }

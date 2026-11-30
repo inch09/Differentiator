@@ -232,7 +232,7 @@ tree_diff_node_t* diff(tree_diff_node_t* node, variable_arr* arr_of_var, const c
 
     if(node->type == NUM) return _NUM(0);
     if(node->type == VAR){
-        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) == 0){
+        if(strcmp(arr_of_var->arr[(node->val).var].name, var_name) == 0){
             printf("YESSS\n");
             return _NUM(1);
         }  
@@ -250,6 +250,7 @@ tree_diff_node_t* diff(tree_diff_node_t* node, variable_arr* arr_of_var, const c
             case DIV:
                 return deritative_quotient(node, arr_of_var, var_name);
             case POW:
+                printf("powf;dl;s\n");
                 return deritative_general_pow_function(node, arr_of_var, var_name);
             case LOG:
                 return deritative_log_function(node, arr_of_var, var_name);
@@ -374,7 +375,7 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node, variable_arr* 
 
     if((node->left)->type == NUM) return _NUM(0);
     if((node->left)->type == VAR){
-        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) != 0){
+        if(strcmp(arr_of_var->arr[(node->left->val).var].name, var_name) != 0){
             return _NUM(0);
         }  
         tree_diff_node_t* mul_node = _MUL();
@@ -416,7 +417,7 @@ tree_diff_node_t* deritative_exponential_function(tree_diff_node_t* node, variab
 
     if((node->right)->type == NUM) return _NUM(0);
     if((node->right)->type == VAR){
-        if(strcpy(arr_of_var->arr[(node->val).var].name, var_name) != 0){
+        if(strcmp(arr_of_var->arr[(node->right->val).var].name, var_name) != 0){
             printf("YESSS\n");
             return _NUM(0);
         } 
