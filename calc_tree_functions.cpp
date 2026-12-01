@@ -89,46 +89,56 @@ double calculate_constant_subtree(tree_diff_node_t* node){
     return NAN;
 }
 //----------------------------------------------------------------------------
-void constant_folding_tree(tree_diff_node_t* node){
+bool constant_folding_tree(tree_diff_node_t* node){
     assert(node);
 
     double value = calculate_constant_subtree(node);
     if(!isnan(value)){
+        if(node->type == NUM) return false;
+        
         tree_diff_node_t* value_of_tree = _NUM(value);
         if(is_node_have_left(node))  delete_tree(node->left);
         if(is_node_have_right(node)) delete_tree(node->right);
     
         node_copy_without_new_node(node, value_of_tree);
         free(value_of_tree);
-        return;
+        return true;
     }
 
-    if( is_node_have_left(node)) constant_folding_tree(node->left);
-    if(is_node_have_right(node)) constant_folding_tree(node->right);
+    bool is_left_child_simplify = false;
+    bool is_right_child_simplify = false;
+    if( is_node_have_left(node)) is_left_child_simplify = constant_folding_tree(node->left);
+    if(is_node_have_right(node)) is_right_child_simplify = constant_folding_tree(node->right);
 
-    return;
+    return (is_left_child_simplify || is_right_child_simplify);
 }
 //----------------------------------------------------------------------------
-void delete_neutral_elements(tree_diff_node_t* node){
+bool delete_neutral_elements(tree_diff_node_t* node){
     assert(node);
 
     if(node->type == OP){
-        if((node->val).op_type == ADD || (node->val).op_type == SUB) delete_neutral_add_and_sub_elements(node); 
-        else if((node->val).op_type == MUL) delete_neutral_mul_elements(node);
-        else if((node->val).op_type == DIV) delete_neutral_div_elements(node);
-        else if((node->val).op_type == POW) delete_neutral_pow_elements(node);
+        bool is_simplify = false;
+        if((node->val).op_type == ADD || (node->val).op_type == SUB) is_simplify = delete_neutral_add_and_sub_elements(node); 
+        else if((node->val).op_type == MUL) is_simplify = delete_neutral_mul_elements(node);
+        else if((node->val).op_type == DIV) is_simplify = delete_neutral_div_elements(node);
+        else if((node->val).op_type == POW) is_simplify = delete_neutral_pow_elements(node);
+        if(is_simplify) return is_simplify;
     }
     
-    if(is_node_have_left(node))  delete_neutral_elements(node->left);
-    if(is_node_have_right(node)) delete_neutral_elements(node->right);
+    bool is_left_child_simplify = false;
+    bool is_right_child_simplify = false;
+    if(is_node_have_left(node))  is_left_child_simplify = delete_neutral_elements(node->left);
+    if(is_node_have_right(node)) is_right_child_simplify = delete_neutral_elements(node->right);
 
-    return;
+    return (is_left_child_simplify || is_right_child_simplify);
 }
 //----------------------------------------------------------------------------
-void delete_neutral_add_and_sub_elements(tree_diff_node_t* node){
+bool delete_neutral_add_and_sub_elements(tree_diff_node_t* node){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == ADD || (node->val).op_type == SUB);
+
+    bool is_simplify = true;
 
     if((node->left)->type == NUM && ((node->left)->val).num == 0){
         tree_diff_node_t* copy_ptr = node->right;
@@ -142,12 +152,19 @@ void delete_neutral_add_and_sub_elements(tree_diff_node_t* node){
         link_nodes(node, node->left, node->right);
         free(copy_ptr);
     }
+    else{
+        is_simplify = false;
+    }
+
+    return is_simplify;
 }
 //----------------------------------------------------------------------------
-void delete_neutral_mul_elements(tree_diff_node_t* node){
+bool delete_neutral_mul_elements(tree_diff_node_t* node){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == MUL);
+
+    bool is_simplify = true;
 
     if((node->left)->type == NUM && ((node->left)->val).num == 1){
         tree_diff_node_t* copy_ptr = node->right;
@@ -169,12 +186,19 @@ void delete_neutral_mul_elements(tree_diff_node_t* node){
         node_copy_without_new_node(node, zero_node);
         free(zero_node);
     }
+    else{
+        is_simplify = false;
+    }
+
+    return is_simplify;
 }
 //----------------------------------------------------------------------------
-void delete_neutral_div_elements(tree_diff_node_t* node){
+bool delete_neutral_div_elements(tree_diff_node_t* node){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == DIV);
+
+    bool is_simplify = true;
 
     if((node->right)->type == NUM && ((node->right)->val).num == 1){
         tree_diff_node_t* copy_ptr = node->left;
@@ -189,12 +213,19 @@ void delete_neutral_div_elements(tree_diff_node_t* node){
         node_copy_without_new_node(node, zero_node);
         free(zero_node);
     }
+    else{
+        is_simplify = false;
+    }
+
+    return is_simplify;
 }
 //----------------------------------------------------------------------------
-void delete_neutral_pow_elements(tree_diff_node_t* node){
+bool delete_neutral_pow_elements(tree_diff_node_t* node){
     assert(node);
     assert(node->type == OP);
     assert((node->val).op_type == POW);
+
+    bool is_simplify = true;
 
     if((node->left)->type == NUM && ((node->left)->val).num == 1){
         if(is_node_have_left(node))  delete_tree(node->left);
@@ -223,6 +254,29 @@ void delete_neutral_pow_elements(tree_diff_node_t* node){
         node_copy_without_new_node(node, one_node);
         free(one_node);
     }
+    else{
+        is_simplify = false;
+    }
+
+    return is_simplify;
+}
+//----------------------------------------------------------------------------
+void simplify_tree(tree_diff_node_t* node){
+    assert(node);
+
+    bool is_const_folding_simplify = true;
+    bool is_delete_neutral_elem = true;
+    
+    while(true){
+        is_const_folding_simplify = constant_folding_tree(node);
+        is_delete_neutral_elem = delete_neutral_elements(node);
+        printf("<%d>, <%d>\n", is_const_folding_simplify, is_delete_neutral_elem);
+        if(!is_const_folding_simplify && !is_delete_neutral_elem){
+            break;
+        }
+    }
+
+    return;
 }
 //----------------------------------------------------------------------------
 tree_diff_node_t* diff(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name){

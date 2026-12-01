@@ -35,8 +35,8 @@ int main(){
     // tree_diff_node_t* copy_root = subtree_copy(node1);
     tree_diff_node_t* diff_tree = diff(pre_order_tree, &arr_of_var, "x");
 
-    constant_folding_tree(diff_tree);
-    delete_neutral_elements(diff_tree);
+    simplify_tree(diff_tree);
+
 
     tree_viz(diff_tree, file_with_deritative, &arr_of_var);
     tree_viz(pre_order_tree, viz_file, &arr_of_var);

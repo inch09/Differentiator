@@ -7,13 +7,14 @@
 double calculate_subtree(tree_diff_node_t* node, variable_arr* arr);
 double calculate_operation(tree_diff_node_t* node, double operand1, double operand2);
 double calculate_constant_subtree(tree_diff_node_t* node);
-void constant_folding_tree(tree_diff_node_t* node);
+bool constant_folding_tree(tree_diff_node_t* node);
 //-----------------------------------------------------------------
-void delete_neutral_elements(tree_diff_node_t* node);
-void delete_neutral_add_and_sub_elements(tree_diff_node_t* node);
-void delete_neutral_mul_elements(tree_diff_node_t* node);
-void delete_neutral_div_elements(tree_diff_node_t* node);
-void delete_neutral_pow_elements(tree_diff_node_t* node);
+bool delete_neutral_elements(tree_diff_node_t* node);
+bool delete_neutral_add_and_sub_elements(tree_diff_node_t* node);
+bool delete_neutral_mul_elements(tree_diff_node_t* node);
+bool delete_neutral_div_elements(tree_diff_node_t* node);
+bool delete_neutral_pow_elements(tree_diff_node_t* node);
+void simplify_tree(tree_diff_node_t* node);
 //-----------------------------------------------------------------
 tree_diff_node_t* diff(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name);
 tree_diff_node_t* deritative_sum(tree_diff_node_t* node, variable_arr* arr_of_var, const char* var_name);
