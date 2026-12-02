@@ -1,8 +1,28 @@
 digraph{
-node0000023bc58618a0[shape = circle, label = "^", style = "filled", fillcolor = "#8cd1e4"];
-node0000023bc5861910[shape = square, label = "x", style = "filled", fillcolor = "#fff0b6"];
-node0000023bc5861960[shape = Mrecord, label = "2", style = "filled", fillcolor = "#f79eef"];
-{rank = same; node0000023bc5861910; node0000023bc5861960};
-node0000023bc58618a0->node0000023bc5861910;
-node0000023bc58618a0->node0000023bc5861960;
+node0000011c00e61610[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node0000011c00e615b0[shape = circle, label = "*", style = "filled", fillcolor = "#8cd1e4"];
+node0000011c00e61430[shape = Mrecord, label = "31", style = "filled", fillcolor = "#f79eef"];
+node0000011c00e61580[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node0000011c00e61460[shape = Mrecord, label = "61", style = "filled", fillcolor = "#f79eef"];
+node0000011c00e61550[shape = circle, label = "/", style = "filled", fillcolor = "#8cd1e4"];
+node0000011c00e614f0[shape = circle, label = "+", style = "filled", fillcolor = "#8cd1e4"];
+node0000011c00e61490[shape = Mrecord, label = "31", style = "filled", fillcolor = "#f79eef"];
+node0000011c00e614c0[shape = Mrecord, label = "8", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node0000011c00e61490; node0000011c00e614c0};
+node0000011c00e61520[shape = Mrecord, label = "2", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node0000011c00e614f0; node0000011c00e61520};
+{rank = same; node0000011c00e61460; node0000011c00e61550};
+{rank = same; node0000011c00e61430; node0000011c00e61580};
+node0000011c00e615e0[shape = Mrecord, label = "1", style = "filled", fillcolor = "#f79eef"];
+{rank = same; node0000011c00e615b0; node0000011c00e615e0};
+node0000011c00e61610->node0000011c00e615b0;
+node0000011c00e615b0->node0000011c00e61430;
+node0000011c00e615b0->node0000011c00e61580;
+node0000011c00e61580->node0000011c00e61460;
+node0000011c00e61580->node0000011c00e61550;
+node0000011c00e61550->node0000011c00e614f0;
+node0000011c00e614f0->node0000011c00e61490;
+node0000011c00e614f0->node0000011c00e614c0;
+node0000011c00e61550->node0000011c00e61520;
+node0000011c00e61610->node0000011c00e615e0;
 }
