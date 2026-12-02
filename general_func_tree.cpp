@@ -141,6 +141,7 @@ void tex_viz_of_nodes(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr)
     }
     if(node->type == OP){
         tex_viz_of_op(node, tex_file, arr);
+        return;
     }
 
     fprintf(tex_file, "Invalid type of node\n");
