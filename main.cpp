@@ -32,14 +32,18 @@ int main(){
 
 
 
-    // tree_diff_node_t* copy_root = subtree_copy(node1);
     tree_diff_node_t* diff_tree = diff(pre_order_tree, &arr_of_var, "x");
+    assert(diff_tree);
 
     simplify_tree(diff_tree);
 
 
     tree_viz(diff_tree, file_with_deritative, &arr_of_var);
     tree_viz(pre_order_tree, viz_file, &arr_of_var);
+
+    fprintf(formula_tex, "(");
+    tex_viz_of_tree(pre_order_tree, formula_tex, &arr_of_var);
+    fprintf(formula_tex, ")' = ");
     tex_viz_of_tree(diff_tree, formula_tex, &arr_of_var);
 
     //printf("%lf\n", calculate_subtree(diff_tree, sqrt(2)));
@@ -47,7 +51,7 @@ int main(){
     delete_tree(pre_order_tree);
     delete_tree(diff_tree);
 
-    printf("END");
+    free(arr_of_var.arr);
 
     fclose(pre_order);
     fclose(file_with_deritative);
