@@ -180,7 +180,7 @@ char* create_str_buffer(const char* file_name){
     assert(str_buf);
 
     size_t real_file_size = fread(str_buf, sizeof(char), full_file_size, file_ptr);
-    realloc(str_buf, real_file_size * sizeof(char));
+    str_buf = (char*) realloc(str_buf, real_file_size * sizeof(char));
     assert(str_buf);
 
     fclose(file_ptr);
