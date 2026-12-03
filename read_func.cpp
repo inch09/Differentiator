@@ -52,19 +52,21 @@ tree_diff_node_t* parse_pre_order(const char* str_buf, variable_arr* arr_of_var)
     assert(str_buf);
     assert(arr_of_var);
 
-    static char* convert_str = convert_str_to_read_pre_order(str_buf);
-    assert(convert_str);
-    
     int num_of_child = 0;
     static int ind_in_str = 0;
 
+    static char* convert_str = NULL;
+    if(ind_in_str == 0) convert_str = convert_str_to_read_pre_order(str_buf);
+    assert(convert_str);
+    
+
     tree_diff_node_t* node = parse_node_data(convert_str + ind_in_str, arr_of_var);
-    assert(node);
 
     while (convert_str[ind_in_str] != '\0'){
         if(convert_str[ind_in_str] == '('){ 
             num_of_child++;
             ind_in_str++;
+            //if(node == NULL) return node;
             tree_diff_node_t* child_node = parse_pre_order(convert_str, arr_of_var); 
             set_node_parent(child_node, node);
             if(num_of_child == 1) set_node_left (node, child_node);
@@ -106,6 +108,12 @@ tree_diff_node_t* parse_node_data(const char* str_buf, variable_arr* arr_of_var)
     }
 
     printf("<%s>\n", node_data);
+
+    if(strcmp(node_data, "") == 0){
+        printf("SPACE\n");
+        return NULL; 
+    } 
+
     int oper_type = is_node_type_operation(node_data);
     if(oper_type >= 0) return _OP((type_of_operation) oper_type);
 
@@ -128,6 +136,7 @@ int is_node_type_operation(const char* str_node_data){
     for(size_t i = 0; i < count_of_op; i++){
         if(strcmp(str_node_data, arr_operations[i]) == 0){
             code_of_op = i;
+            printf("oper = <%s>, ind = %zu\n", str_node_data, code_of_op);
             break;
         }
     }

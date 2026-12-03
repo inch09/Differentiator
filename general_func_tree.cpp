@@ -85,19 +85,19 @@ void link_nodes(tree_diff_node_t* parent, tree_diff_node_t* left, tree_diff_node
 }    
 //-----------------------------------------------------------------
 void set_node_left(tree_diff_node_t* node, tree_diff_node_t* left){
-    assert(node);
+    //assert(node);
     node->left = left;
     return;
 }
 //-----------------------------------------------------------------
 void set_node_right(tree_diff_node_t* node, tree_diff_node_t* right){
-    assert(node);
+    //assert(node);
     node->right = right;
     return;
 }
 //-----------------------------------------------------------------
 void set_node_parent(tree_diff_node_t* node, tree_diff_node_t* parent){
-    assert(node);
+    //assert(node);
     node->parent = parent;
     return;
 }
@@ -171,18 +171,18 @@ void tex_viz_of_op(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
 
     switch ((node->val).op_type){
         case ADD:
-            fprintf(tex_file, "(");
+            //fprintf(tex_file, "(");
             tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "+");
             tex_viz_of_nodes(node->right, tex_file, arr);
-            fprintf(tex_file, ")");
+            //fprintf(tex_file, ")");
             return;
         case SUB:
-            fprintf(tex_file, "(");
+            //fprintf(tex_file, "(");
             tex_viz_of_nodes(node->left, tex_file, arr);
             fprintf(tex_file, "-");
             tex_viz_of_nodes(node->right, tex_file, arr);
-            fprintf(tex_file, ")");
+            //fprintf(tex_file, ")");
             return;
         case MUL:
             tex_viz_of_nodes(node->left, tex_file, arr);
@@ -197,9 +197,9 @@ void tex_viz_of_op(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
             fprintf(tex_file, "}");
             return;
         case POW:
-            fprintf(tex_file, "({");
+            fprintf(tex_file, "{");
             tex_viz_of_nodes(node->left, tex_file, arr);
-            fprintf(tex_file, "})^{");
+            fprintf(tex_file, "}^{");
             tex_viz_of_nodes(node->right, tex_file, arr);
             fprintf(tex_file, "}");
             return;
@@ -364,7 +364,7 @@ void create_var_node_viz(tree_diff_node_t* node, FILE* viz_file, variable_arr* a
 
     for(size_t i = 0; i < arr->num_of_vars; i++){
         if(i == (size_t)(node->val).var){
-            printf("%d, <%s>\n", i, arr->arr[i].name);
+            printf("%zu, <%s>\n", i, arr->arr[i].name);
             strcpy(var_name, (arr->arr[i]).name);
             break;
         }

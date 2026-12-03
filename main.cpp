@@ -28,6 +28,8 @@ int main(){
     tree_diff_node_t* pre_order_tree = parse_pre_order(str_buf, &arr_of_var);
     free(str_buf);
 
+    tree_viz(pre_order_tree, viz_file, &arr_of_var);
+
 
 
 
@@ -39,7 +41,6 @@ int main(){
 
 
     tree_viz(diff_tree, file_with_deritative, &arr_of_var);
-    tree_viz(pre_order_tree, viz_file, &arr_of_var);
 
     fprintf(formula_tex, "(");
     tex_viz_of_tree(pre_order_tree, formula_tex, &arr_of_var);

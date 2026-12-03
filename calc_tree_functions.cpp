@@ -179,7 +179,7 @@ bool delete_neutral_mul_elements(tree_diff_node_t* node){
         free(copy_ptr);
     }
     else if( ((node->left)->type == NUM &&  ((node->left)->val).num == 0) || 
-            ((node->right)->type == NUM && ((node->right)->val).num == 0)){
+            ((node->right)->type == NUM && ((node->right)->val).num == 0)){//TODO DSL
         if(is_node_have_left(node))  delete_tree(node->left);
         if(is_node_have_right(node)) delete_tree(node->right);
         tree_diff_node_t* zero_node = _NUM(0);
@@ -428,7 +428,7 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node, variable_arr* 
     assert((node->right)->type == NUM);
 
     if((node->left)->type == NUM) return _NUM(0);
-    if((node->left)->type == VAR){
+    if((node->left)->type == VAR){//comment TODO
         if(strcmp(arr_of_var->arr[(node->left->val).var].name, var_name) != 0){
             return _NUM(0);
         }  
@@ -442,7 +442,7 @@ tree_diff_node_t* deritative_pow_function(tree_diff_node_t* node, variable_arr* 
         link_nodes(second_factor, var_node, pow_node);
         return mul_node;
     }
-    if((node->left)->type == OP){
+    if((node->left)->type == OP){//comment todo
         tree_diff_node_t* global_mul_mode = _MUL();
         tree_diff_node_t* first_global_factor = _MUL();
         tree_diff_node_t* second_global_factor = _DIFFL(node, arr_of_var, var_name);
@@ -526,7 +526,7 @@ tree_diff_node_t* deritative_pow_and_exponential_function(tree_diff_node_t* node
     tree_diff_node_t* global_second_factor = _ADD();
     link_nodes(global_mul_node, global_first_factor, global_second_factor);
 
-    tree_diff_node_t* base_of_power = _COPYL(node);
+/*typedef TODO*/    tree_diff_node_t* base_of_power = _COPYL(node);
     tree_diff_node_t* exponent_of_power = _COPYR(node);
     link_nodes(global_first_factor, base_of_power, exponent_of_power);
 
