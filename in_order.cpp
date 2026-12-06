@@ -5,48 +5,11 @@
 #include "defines.h"
 #include "general_func_tree.h"
 #include "read_func.h"
-
-//-----------------------------------------------------------
+#include "in_order.h"
+//----------------------------------------------------------
 const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
 const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
-//-----------------------------------------------------------
-struct str_context{
-    const char* str;
-    int pos;
-};
-//-----------------------------------------------------------
-tree_diff_node_t* get_G (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_E (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_T (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_P (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_N (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_V (str_context* context, variable_arr* arr_of_var);
-tree_diff_node_t* get_F (str_context* context, variable_arr* arr_of_var);
-int word_is_func(const char* str);
-bool word_is_unary_func(const char* str);
-bool word_is_binary_func(const char* str);
-tree_diff_node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
-tree_diff_node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
-//-----------------------------------------------------------
-int syntax_err();
-//-----------------------------------------------------------
-int main(){
-    char str[50] = "31*(y+(log(x)(2)+8)/2)+1$";
-    
-    variable_arr arr_of_var = {};
-    str_context context = {};
-    context.str = str;
-    context.pos = 0;
-
-    tree_diff_node_t* root = get_G(&context, &arr_of_var);
-    FILE* viz_file = fopen("viz_file.txt", "w");
-    assert(viz_file);
-
-    tree_viz(root, viz_file, &arr_of_var);
-    fclose(viz_file);
-    return 0;
-}
 //-----------------------------------------------------------
 tree_diff_node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(context);
