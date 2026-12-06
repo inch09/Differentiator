@@ -14,7 +14,7 @@ const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
 tree_diff_node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var); 
-    //context->pos = 0;
+    context->pos = 0;
 
     tree_diff_node_t* root = get_E(context, arr_of_var);
     if(context->str[context->pos] != '$'){

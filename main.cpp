@@ -33,27 +33,17 @@ int main(){
 
     tree_diff_node_t* in_order_tree = get_G(&context, &arr_of_var);
     free(str_buf);
-
     tree_viz(in_order_tree, viz_file, &arr_of_var);
 
-
-
-
-
-    tree_diff_node_t* diff_tree = diff(in_order_tree, &arr_of_var, "x");
+    tree_diff_node_t* diff_tree = diff(in_order_tree, &arr_of_var, "x", formula_tex);
     assert(diff_tree);
-
     simplify_tree(diff_tree);
-
-
     tree_viz(diff_tree, file_with_deritative, &arr_of_var);
 
-    fprintf(formula_tex, "(");
-    tex_viz_of_tree(in_order_tree, formula_tex, &arr_of_var);
-    fprintf(formula_tex, ")' = ");
-    tex_viz_of_tree(diff_tree, formula_tex, &arr_of_var);
-
-    //printf("%lf\n", calculate_subtree(diff_tree, sqrt(2)));
+    // fprintf(formula_tex, "(");
+    // tex_viz_of_tree(in_order_tree, formula_tex, &arr_of_var);
+    // fprintf(formula_tex, ")' = ");
+    // tex_viz_of_tree(diff_tree, formula_tex, &arr_of_var);
 
     delete_tree(in_order_tree);
     delete_tree(diff_tree);

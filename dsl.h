@@ -23,8 +23,8 @@
 //-----------------------------------------------------------------
 #define _NUM(val) create_num_node(NUM, val, NULL, NULL, NULL)
 //-----------------------------------------------------------------
-#define _DIFFL(node, arr_of_var, var_name)    diff(node->left, arr_of_var, var_name)
-#define _DIFFR(node, arr_of_var, var_name)    diff(node->right, arr_of_var, var_name)
+#define _DIFFL(node, arr_of_var, var_name, tex_file)    diff(node->left, arr_of_var, var_name, tex_file)
+#define _DIFFR(node, arr_of_var, var_name, tex_file)    diff(node->right, arr_of_var, var_name, tex_file)
 #define _COPYL(node)    subtree_copy(node->left)
 #define _COPYR(node)    subtree_copy(node->right)
 //--------------------------------------------------

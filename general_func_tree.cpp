@@ -257,6 +257,97 @@ void tex_viz_of_op(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
     return;
 }
 //-----------------------------------------------------------------
+void tex_viz_of_add(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node, tex_file, arr);
+    fprintf(tex_file, ")' = ");
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")' + (");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")';\\newline\n");
+}
+//-----------------------------------------------------------------
+void tex_viz_of_sub(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node, tex_file, arr);
+    fprintf(tex_file, ")' = ");
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")' - (");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")';\\newline\n");
+}
+//-----------------------------------------------------------------
+void tex_viz_of_mul(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node, tex_file, arr);
+    fprintf(tex_file, ")' = ");
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")'\\cdot(");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")");
+
+    fprintf(tex_file, " + ");
+    
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")\\cdot(");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")';\\newline\n");
+}
+//-----------------------------------------------------------------
+void tex_viz_of_div(tree_diff_node_t* node, FILE* tex_file, variable_arr* arr){
+    assert(node);
+    assert(tex_file);
+    assert(arr);
+
+    fprintf(tex_file, "\\frac{");
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node, tex_file, arr);
+    fprintf(tex_file, ")' = ");
+
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")'\\cdot(");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")");
+
+    fprintf(tex_file, " - ");
+    
+    fprintf(tex_file, "(");
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, ")\\cdot(");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, ")'");
+
+    fprintf(tex_file, "}{{");
+
+    tex_viz_of_tree(node->left, tex_file, arr);
+    fprintf(tex_file, "}^{");
+    tex_viz_of_tree(node->right, tex_file, arr);
+    fprintf(tex_file, "}};\\newline");
+
+    
+}
+//-----------------------------------------------------------------
 void tree_viz(tree_diff_node_t* root, FILE* viz_file, variable_arr* arr){
     assert(root);
     assert(viz_file);
