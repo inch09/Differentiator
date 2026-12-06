@@ -6,13 +6,16 @@
 #include "general_func_tree.h"
 #include "read_func.h"
 
-
+//-----------------------------------------------------------
+const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+const char* arr_unary_func[] = {"sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
+const char* arr_binary_func[] = {"+", "-", "*", "/", "pow", "log"};
+//-----------------------------------------------------------
 struct str_context{
     const char* str;
     int pos;
 };
-
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_G (str_context* context, variable_arr* arr_of_var);
 tree_diff_node_t* get_E (str_context* context, variable_arr* arr_of_var);
 tree_diff_node_t* get_T (str_context* context, variable_arr* arr_of_var);
@@ -20,9 +23,12 @@ tree_diff_node_t* get_P (str_context* context, variable_arr* arr_of_var);
 tree_diff_node_t* get_N (str_context* context, variable_arr* arr_of_var);
 tree_diff_node_t* get_V (str_context* context, variable_arr* arr_of_var);
 tree_diff_node_t* get_F (str_context* context, variable_arr* arr_of_var);
-
+int word_is_func(const char* str);
+bool word_is_unary_func(const char* str);
+bool word_is_binary_func(const char* str);
+//-----------------------------------------------------------
 int syntax_err();
-
+//-----------------------------------------------------------
 int main(){
     char str[35] = "31*(y+(tg(x)+8)/2)+1$";
     
@@ -39,7 +45,7 @@ int main(){
     fclose(viz_file);
     return 0;
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_G(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var); 
@@ -53,7 +59,7 @@ tree_diff_node_t* get_G(str_context* context, variable_arr* arr_of_var){
 
     return root; 
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_E(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
@@ -76,7 +82,7 @@ tree_diff_node_t* get_E(str_context* context, variable_arr* arr_of_var){
     } 
     return head_node;
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_T(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
@@ -99,7 +105,7 @@ tree_diff_node_t* get_T(str_context* context, variable_arr* arr_of_var){
     } 
     return head_node;
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_P(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
@@ -120,7 +126,7 @@ tree_diff_node_t* get_P(str_context* context, variable_arr* arr_of_var){
         return get_N(context, arr_of_var);
     }
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_N(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
@@ -140,8 +146,7 @@ tree_diff_node_t* get_N(str_context* context, variable_arr* arr_of_var){
 
     return node;
 }
-
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_V(str_context* context, variable_arr* arr_of_var){
     assert(context);
     assert(arr_of_var);
@@ -165,6 +170,9 @@ tree_diff_node_t* get_V(str_context* context, variable_arr* arr_of_var){
         context->pos++; 
         ind_of_char++;
     }
+
+
+    //сделать функцию
 
     int code_of_var = -1;
     for(size_t i = 0; i < arr_of_var->num_of_vars; i++){
@@ -190,11 +198,12 @@ tree_diff_node_t* get_V(str_context* context, variable_arr* arr_of_var){
 
     return _VAR(code_of_var);
 }
-
+//-----------------------------------------------------------
 tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
+
     const int start_pos = context->pos;
-    const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
     const int start_max_len_func = 10;
     char* func_name = (char*) calloc(start_max_len_func + 1, sizeof(char));
     assert(func_name);
@@ -215,14 +224,26 @@ tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
         ind_of_char++;
     }
 
-    int code_of_func = -1;
-    size_t count_func = sizeof(arr_func) / sizeof(arr_func[0]);
-    for(size_t i = 0; i < count_func; i++){
-        if(strcmp(arr_func[i], func_name) == 0){
-            code_of_func = i;
-            break;
-        }
+    int code_of_func = word_is_func(func_name);
+    if(code_of_func < 0){
+        context->pos = start_pos;
+        return NULL;
     }
+
+    if(word_is_unary_func(func_name)){
+        tree_diff_node_t* op_node = get_UN_F();
+        free(func_name);
+        return op_node;
+    }
+    if(word_is_binary_func(func_name)){
+        tree_diff_node_t* op_node = get_UN_F();
+        free(func_name);
+        return op_node;
+    }
+
+    syntax_err();
+    return NULL;
+
 
     if(code_of_func >= 0){
         if(context->str[context->pos] != '(') syntax_err();
@@ -238,8 +259,68 @@ tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
     context->pos = start_pos;
     return NULL;
 }
+//-----------------------------------------------------------
+int word_is_func(const char* str){
+    assert(str);
 
+    int code_of_func = -1;
+    size_t count_func = sizeof(arr_func) / sizeof(arr_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_func[i], str) == 0){
+            code_of_func = i;
+            break;
+        }
+    }
+
+    return code_of_func;
+}
+//-----------------------------------------------------------
+bool word_is_unary_func(const char* str){
+    assert(str);
+
+    size_t count_func = sizeof(arr_unary_func) / sizeof(arr_unary_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_unary_func[i], str) == 0){
+            return true;
+        }
+    }
+
+    return false;
+}
+//-----------------------------------------------------------
+bool word_is_binary_func(const char* str){
+    assert(str);
+
+    size_t count_func = sizeof(arr_binary_func) / sizeof(arr_binary_func[0]);
+    for(size_t i = 0; i < count_func; i++){
+        if(strcmp(arr_binary_func[i], str) == 0){
+            return true;
+        }
+    }
+
+    return false;
+}
+//-----------------------------------------------------------
+tree_diff_node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+    assert(context);
+    assert(arr_of_var);
+
+    if(context->str[context->pos] == '('){
+        tree_diff_node_t* op_node = _OP(op_type);
+        context->pos++;
+        tree_diff_node_t* op_argument = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();
+        context->pos++;
+        link_nodes(op_node, op_argument, NULL);
+        return op_node;
+    }
+
+   syntax_err();
+   return NULL;
+}
+//-----------------------------------------------------------
 int syntax_err(){
     assert(strcmp("syntax error in string", "0") == 0);
     return 0;
 }
+
