@@ -26,11 +26,13 @@ tree_diff_node_t* get_F (str_context* context, variable_arr* arr_of_var);
 int word_is_func(const char* str);
 bool word_is_unary_func(const char* str);
 bool word_is_binary_func(const char* str);
+tree_diff_node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
+tree_diff_node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type);
 //-----------------------------------------------------------
 int syntax_err();
 //-----------------------------------------------------------
 int main(){
-    char str[35] = "31*(y+(tg(x)+8)/2)+1$";
+    char str[50] = "31*(y+(log(x)(2)+8)/2)+1$";
     
     variable_arr arr_of_var = {};
     str_context context = {};
@@ -231,12 +233,12 @@ tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
     }
 
     if(word_is_unary_func(func_name)){
-        tree_diff_node_t* op_node = get_UN_F();
+        tree_diff_node_t* op_node = get_UN_F(context, arr_of_var, (type_of_operation) code_of_func);
         free(func_name);
         return op_node;
     }
     if(word_is_binary_func(func_name)){
-        tree_diff_node_t* op_node = get_UN_F();
+        tree_diff_node_t* op_node = get_BIN_F(context, arr_of_var, (type_of_operation) code_of_func);
         free(func_name);
         return op_node;
     }
@@ -244,20 +246,6 @@ tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
     syntax_err();
     return NULL;
 
-
-    if(code_of_func >= 0){
-        if(context->str[context->pos] != '(') syntax_err();
-        context->pos++;
-        tree_diff_node_t* op_node = _OP((type_of_operation) code_of_func);
-        tree_diff_node_t* arg = get_E(context, arr_of_var);
-        if(context->str[context->pos] != ')') syntax_err();
-        context->pos++; // check ')'
-        link_nodes(op_node, arg, NULL);
-        return op_node;
-    }
-
-    context->pos = start_pos;
-    return NULL;
 }
 //-----------------------------------------------------------
 int word_is_func(const char* str){
@@ -312,6 +300,32 @@ tree_diff_node_t* get_UN_F(str_context* context, variable_arr* arr_of_var, type_
         if(context->str[context->pos] != ')') syntax_err();
         context->pos++;
         link_nodes(op_node, op_argument, NULL);
+        return op_node;
+    }
+
+   syntax_err();
+   return NULL;
+}
+//-----------------------------------------------------------
+tree_diff_node_t* get_BIN_F(str_context* context, variable_arr* arr_of_var, type_of_operation op_type){
+    assert(context);
+    assert(arr_of_var);
+
+    if(context->str[context->pos] == '('){
+        tree_diff_node_t* op_node = _OP(op_type);
+
+        context->pos++;
+        tree_diff_node_t* op_argument1 = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();        
+        context->pos++;
+
+        if(context->str[context->pos] != '(') syntax_err();
+        context->pos++;
+        tree_diff_node_t* op_argument2 = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();        
+        context->pos++;
+
+        link_nodes(op_node, op_argument1, op_argument2);
         return op_node;
     }
 
