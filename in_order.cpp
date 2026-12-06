@@ -7,21 +7,31 @@
 #include "read_func.h"
 
 
-tree_diff_node_t* get_G (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_E (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_T (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_P (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_N (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_V (const char* str, int* pos, variable_arr* arr_of_var);
-tree_diff_node_t* get_F (const char* str, int* pos, variable_arr* arr_of_var);
+struct str_context{
+    const char* str;
+    int pos;
+};
+
+
+tree_diff_node_t* get_G (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_E (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_T (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_P (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_N (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_V (str_context* context, variable_arr* arr_of_var);
+tree_diff_node_t* get_F (str_context* context, variable_arr* arr_of_var);
 
 int syntax_err();
 
 int main(){
-    char str[35] = "31*(y+(cos(x)+8)/2)+1$";
+    char str[35] = "31*(y+(tg(x)+8)/2)+1$";
+    
     variable_arr arr_of_var = {};
-    int pos = 0;
-    tree_diff_node_t* root = get_G(str, &pos, &arr_of_var);
+    str_context context = {};
+    context.str = str;
+    context.pos = 0;
+
+    tree_diff_node_t* root = get_G(&context, &arr_of_var);
     FILE* viz_file = fopen("viz_file.txt", "w");
     assert(viz_file);
 
@@ -30,27 +40,29 @@ int main(){
     return 0;
 }
 
-tree_diff_node_t* get_G(const char* str, int* pos, variable_arr* arr_of_var){
-    assert(str);
+tree_diff_node_t* get_G(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var); 
-    *pos = 0;
+    //context->pos = 0;
 
-    tree_diff_node_t* root = get_E(str, pos, arr_of_var);
-    if(str[*pos] != '$'){
+    tree_diff_node_t* root = get_E(context, arr_of_var);
+    if(context->str[context->pos] != '$'){
         syntax_err();
     }  
-    *pos++;
+    context->pos++;
 
     return root; 
 }
 
-tree_diff_node_t* get_E(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_E(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
-    tree_diff_node_t* head_node = get_T(str, pos, arr_of_var);
-    while(str[*pos] == '+' || str[*pos] == '-'){
-        int op = str[*pos];
-        (*pos)++;
-        tree_diff_node_t* node = get_T(str, pos, arr_of_var);
+
+    tree_diff_node_t* head_node = get_T(context, arr_of_var);
+    while(context->str[context->pos] == '+' || context->str[context->pos] == '-'){
+        int op = context->str[context->pos];
+        context->pos++;
+        tree_diff_node_t* node = get_T(context, arr_of_var);
         if(op == '+'){
             tree_diff_node_t* add_node = _ADD();
             link_nodes(add_node, head_node, node);
@@ -65,13 +77,15 @@ tree_diff_node_t* get_E(const char* str, int* pos, variable_arr* arr_of_var){
     return head_node;
 }
 
-tree_diff_node_t* get_T(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_T(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
-    tree_diff_node_t* head_node = get_P(str, pos, arr_of_var);
-    while(str[*pos] == '*' || str[*pos] == '/'){
-        int op = str[*pos];
-        *pos++;
-        tree_diff_node_t* node = get_P(str, pos, arr_of_var);
+
+    tree_diff_node_t* head_node = get_P(context, arr_of_var);
+    while(context->str[context->pos] == '*' || context->str[context->pos] == '/'){
+        int op = context->str[context->pos];
+        context->pos++;
+        tree_diff_node_t* node = get_P(context, arr_of_var);
         if(op == '*'){
             tree_diff_node_t* mul_node = _MUL();
             link_nodes(mul_node, head_node, node);
@@ -86,32 +100,36 @@ tree_diff_node_t* get_T(const char* str, int* pos, variable_arr* arr_of_var){
     return head_node;
 }
 
-tree_diff_node_t* get_P(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_P(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
-    if(str[*pos] == '('){
-        *pos++;
-        tree_diff_node_t* node = get_E(str, pos, arr_of_var);
-        assert(str[*pos] == ')');
-        *pos++;
+    if(context->str[context->pos] == '('){
+        context->pos++;
+        tree_diff_node_t* node = get_E(context, arr_of_var);
+        assert(context->str[context->pos] == ')');
+        context->pos++;
         return node;
     }
-    else if((str[*pos] >= 'a' && str[*pos] <= 'z') || (str[*pos] >= 'A' && str[*pos] <= 'Z')){
-        tree_diff_node_t* node = get_F(str, pos, arr_of_var);
-        if(node == NULL) return get_V(str, pos, arr_of_var);
+    else if((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+            (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
+        tree_diff_node_t* node = get_F(context, arr_of_var);
+        if(node == NULL) return get_V(context, arr_of_var);
         return node;
     }
     else{
-        return get_N(str, pos, arr_of_var);
+        return get_N(context, arr_of_var);
     }
 }
 
-tree_diff_node_t* get_N(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_N(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
+
     int val = 0;
     int num_of_trans = 0;
-    while(str[*pos] >= '0' && str[*pos] <= '9'){
-        val = val * 10 + str[*pos] - '0';
-        *pos++; 
+    while(context->str[context->pos] >= '0' && context->str[context->pos] <= '9'){
+        val = val * 10 + context->str[context->pos] - '0';
+        context->pos++; 
         num_of_trans++;
     }
     if(num_of_trans == 0){
@@ -124,16 +142,18 @@ tree_diff_node_t* get_N(const char* str, int* pos, variable_arr* arr_of_var){
 }
 
 
-tree_diff_node_t* get_V(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_V(str_context* context, variable_arr* arr_of_var){
+    assert(context);
     assert(arr_of_var);
+
     const int start_max_len_var = 3;
     char* variable_name = (char*) calloc(start_max_len_var + 1, sizeof(char));
     assert(variable_name);
     
     int max_len_of_var = start_max_len_var;
     int ind_of_char = 0;
-    while((str[*pos] >= 'a' && str[*pos] <= 'z') ||
-          (str[*pos] >= 'A' && str[*pos] <= 'Z')){
+    while((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+          (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
         if(ind_of_char == max_len_of_var){
             char* new_ptr = (char*) realloc(variable_name, (max_len_of_var + 1 + start_max_len_var) * sizeof(char));
             assert(new_ptr);
@@ -141,8 +161,8 @@ tree_diff_node_t* get_V(const char* str, int* pos, variable_arr* arr_of_var){
             max_len_of_var += start_max_len_var;
         }
 
-        variable_name[ind_of_char] = str[*pos];
-        *pos++; 
+        variable_name[ind_of_char] = context->str[context->pos];
+        context->pos++; 
         ind_of_char++;
     }
 
@@ -171,9 +191,9 @@ tree_diff_node_t* get_V(const char* str, int* pos, variable_arr* arr_of_var){
     return _VAR(code_of_var);
 }
 
-tree_diff_node_t* get_F(const char* str, int* pos, variable_arr* arr_of_var){
+tree_diff_node_t* get_F(str_context* context, variable_arr* arr_of_var){
     assert(arr_of_var);
-    const int start_pos = *pos;
+    const int start_pos = context->pos;
     const char* arr_func[] = {"+", "-", "*", "/", "pow", "log", "sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg"};
     const int start_max_len_func = 10;
     char* func_name = (char*) calloc(start_max_len_func + 1, sizeof(char));
@@ -181,8 +201,8 @@ tree_diff_node_t* get_F(const char* str, int* pos, variable_arr* arr_of_var){
     
     int max_len_of_func = start_max_len_func;
     int ind_of_char = 0;
-    while((str[*pos] >= 'a' && str[*pos] <= 'z') ||
-          (str[*pos] >= 'A' && str[*pos] <= 'Z')){
+    while((context->str[context->pos] >= 'a' && context->str[context->pos] <= 'z') ||
+          (context->str[context->pos] >= 'A' && context->str[context->pos] <= 'Z')){
         if(ind_of_char == max_len_of_func){
             char* new_ptr = (char*) realloc(func_name, (max_len_of_func + 1 + start_max_len_func) * sizeof(char));
             assert(new_ptr);
@@ -190,8 +210,8 @@ tree_diff_node_t* get_F(const char* str, int* pos, variable_arr* arr_of_var){
             max_len_of_func += start_max_len_func;
         }
 
-        func_name[ind_of_char] = str[*pos];
-        *pos++; 
+        func_name[ind_of_char] = context->str[context->pos];
+        context->pos++; 
         ind_of_char++;
     }
 
@@ -205,17 +225,17 @@ tree_diff_node_t* get_F(const char* str, int* pos, variable_arr* arr_of_var){
     }
 
     if(code_of_func >= 0){
-        if(str[*pos] != '(') syntax_err();
-        (*pos)++;
+        if(context->str[context->pos] != '(') syntax_err();
+        context->pos++;
         tree_diff_node_t* op_node = _OP((type_of_operation) code_of_func);
-        tree_diff_node_t* arg = get_E(str, pos, arr_of_var);
-        if(str[*pos] != ')') syntax_err();
-        (*pos++; // check ')'
+        tree_diff_node_t* arg = get_E(context, arr_of_var);
+        if(context->str[context->pos] != ')') syntax_err();
+        context->pos++; // check ')'
         link_nodes(op_node, arg, NULL);
         return op_node;
     }
 
-    *pos = start_pos;
+    context->pos = start_pos;
     return NULL;
 }
 
